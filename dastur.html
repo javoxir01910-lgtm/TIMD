@@ -67,6 +67,8 @@
 
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
   
 
   <style>
@@ -2949,6 +2951,24 @@
       };
     }
 
+    function escapeHtml(value) {
+      if (value === null || value === undefined) return '';
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeUserForStorage(userObj) {
+      if (!userObj || typeof userObj !== 'object') return null;
+      const copy = Object.assign({}, userObj);
+      delete copy.pass;
+      delete copy.password;
+      return copy;
+    }
+
     let db;
     try {
       if (typeof firebase !== 'undefined' && firebase.initializeApp) {
@@ -2968,73 +2988,73 @@
 
     const INITIAL_TEACHERS = [
 
-      { id: "admin", name: "Bosh Administrator", class: "", role: "admin", login: "admin", pass: "admin123" },
+      { id: "admin", name: "Bosh Administrator", class: "", role: "admin", login: "admin" },
 
-      { id: "t1", name: "Djurımbaev Paraxat Alimbaevich", class: "", role: "subject", login: "djurimbaev", pass: "123456" },
+      { id: "t1", name: "Djurımbaev Paraxat Alimbaevich", class: "", role: "subject", login: "djurimbaev" },
 
-      { id: "t2", name: "Sabirova Gulistan Otarbaevna", class: "6-B", role: "class_leader", login: "sabirova", pass: "123456" },
+      { id: "t2", name: "Sabirova Gulistan Otarbaevna", class: "6-B", role: "class_leader", login: "sabirova" },
 
-      { id: "t3", name: "Bolegenova Nurjamal Iskenderovna", class: "", role: "subject", login: "bolegenova", pass: "123456" },
+      { id: "t3", name: "Bolegenova Nurjamal Iskenderovna", class: "", role: "subject", login: "bolegenova" },
 
-      { id: "t4", name: "Otemuratov Farxod Xojamuratovich", class: "9-A", role: "class_leader", login: "otemuratov", pass: "123456" },
+      { id: "t4", name: "Otemuratov Farxod Xojamuratovich", class: "9-A", role: "class_leader", login: "otemuratov" },
 
-      { id: "t5", name: "Atajanov Uluǵbek Maulenbergenovich", class: "9-V", role: "class_leader", login: "atajanov", pass: "123456" },
+      { id: "t5", name: "Atajanov Uluǵbek Maulenbergenovich", class: "9-V", role: "class_leader", login: "atajanov" },
 
-      { id: "t6", name: "Jienbaeva Qalbazar Aralbay qızı", class: "", role: "subject", login: "jienbaeva", pass: "123456" },
+      { id: "t6", name: "Jienbaeva Qalbazar Aralbay qızı", class: "", role: "subject", login: "jienbaeva" },
 
-      { id: "t7", name: "Allamova Moxira Batırbay qızı", class: "10-B", role: "class_leader", login: "allamova", pass: "123456" },
+      { id: "t7", name: "Allamova Moxira Batırbay qızı", class: "10-B", role: "class_leader", login: "allamova" },
 
-      { id: "t8", name: "Aymuratova Aypara Polat qızı", class: "7-A", role: "class_leader", login: "aymuratova", pass: "123456" },
+      { id: "t8", name: "Aymuratova Aypara Polat qızı", class: "7-A", role: "class_leader", login: "aymuratova" },
 
-      { id: "t9", name: "Turekeeva Zamira Aymuratovna", class: "10-A", role: "class_leader", login: "turekeeva", pass: "123456" },
+      { id: "t9", name: "Turekeeva Zamira Aymuratovna", class: "10-A", role: "class_leader", login: "turekeeva" },
 
-      { id: "t10", name: "Bazarbaeva Gulnaz Joldasbayevna", class: "", role: "subject", login: "bazarbaeva_g", pass: "123456" },
+      { id: "t10", name: "Bazarbaeva Gulnaz Joldasbayevna", class: "", role: "subject", login: "bazarbaeva_g" },
 
-      { id: "t11", name: "Sırımbetova Ulzira Jaksilik qızı", class: "5-A", role: "class_leader", login: "sirimbetova", pass: "123456" },
+      { id: "t11", name: "Sırımbetova Ulzira Jaksilik qızı", class: "5-A", role: "class_leader", login: "sirimbetova" },
 
-      { id: "t12", name: "Kamalova Elmira Yemjarovna", class: "", role: "subject", login: "kamalova", pass: "123456" },
+      { id: "t12", name: "Kamalova Elmira Yemjarovna", class: "", role: "subject", login: "kamalova" },
 
-      { id: "t13", name: "Gurbanova Ayperi Murat qızı", class: "", role: "subject", login: "gurbanova", pass: "123456" },
+      { id: "t13", name: "Gurbanova Ayperi Murat qızı", class: "", role: "subject", login: "gurbanova" },
 
-      { id: "t14", name: "Tatikov Allanur Xudayberdi ulı", class: "8-A", role: "class_leader", login: "tatikov", pass: "123456" },
+      { id: "t14", name: "Tatikov Allanur Xudayberdi ulı", class: "8-A", role: "class_leader", login: "tatikov" },
 
-      { id: "t15", name: "Bekimbetov Komiljon Yuldashbayevich", class: "", role: "subject", login: "bekimbetov", pass: "123456" },
+      { id: "t15", name: "Bekimbetov Komiljon Yuldashbayevich", class: "", role: "subject", login: "bekimbetov" },
 
-      { id: "t16", name: "Eshimbetova Dilbar Atamuratovna", class: "", role: "subject", login: "eshimbetova", pass: "123456" },
+      { id: "t16", name: "Eshimbetova Dilbar Atamuratovna", class: "", role: "subject", login: "eshimbetova" },
 
-      { id: "t17", name: "Tajimuratova Gulsara Torejanovna", class: "8-B", role: "class_leader", login: "tajimuratova", pass: "123456" },
+      { id: "t17", name: "Tajimuratova Gulsara Torejanovna", class: "8-B", role: "class_leader", login: "tajimuratova" },
 
-      { id: "t18", name: "Allambergenov Otkirbek Yegamberdi ulı", class: "", role: "subject", login: "allambergenov", pass: "123456" },
+      { id: "t18", name: "Allambergenov Otkirbek Yegamberdi ulı", class: "", role: "subject", login: "allambergenov" },
 
-      { id: "t19", name: "Adilov Murat Oralbay ulı", class: "6-A", role: "class_leader", login: "adilov", pass: "123456" },
+      { id: "t19", name: "Adilov Murat Oralbay ulı", class: "6-A", role: "class_leader", login: "adilov" },
 
-      { id: "t20", name: "Karimbayev Abdirasuli Axmetovich", class: "", role: "subject", login: "karimbayev", pass: "123456" },
+      { id: "t20", name: "Karimbayev Abdirasuli Axmetovich", class: "", role: "subject", login: "karimbayev" },
 
-      { id: "t21", name: "Ustinov Polat Baxramovich", class: "", role: "subject", login: "ustinov", pass: "123456" },
+      { id: "t21", name: "Ustinov Polat Baxramovich", class: "", role: "subject", login: "ustinov" },
 
-      { id: "t22", name: "Umarova Xamida Usmanovna", class: "", role: "subject", login: "umarova", pass: "123456" },
+      { id: "t22", name: "Umarova Xamida Usmanovna", class: "", role: "subject", login: "umarova" },
 
-      { id: "t23", name: "Tolıbayev Quwat Mırzabayevich", class: "9-B", role: "class_leader", login: "tolibayev", pass: "123456" },
+      { id: "t23", name: "Tolıbayev Quwat Mırzabayevich", class: "9-B", role: "class_leader", login: "tolibayev" },
 
-      { id: "t24", name: "Bazarbaeva Gumshagul Nazarbaevna", class: "5-B", role: "class_leader", login: "bazarbaeva_gu", pass: "123456" },
+      { id: "t24", name: "Bazarbaeva Gumshagul Nazarbaevna", class: "5-B", role: "class_leader", login: "bazarbaeva_gu" },
 
-      { id: "t25", name: "Kurbanazarov Mukhammeddin Kamalatdinovich", class: "", role: "subject", login: "kurbanazarov", pass: "123456" },
+      { id: "t25", name: "Kurbanazarov Mukhammeddin Kamalatdinovich", class: "", role: "subject", login: "kurbanazarov" },
 
-      { id: "t26", name: "Bazarbaev Sultanbek Baxtibay uli", class: "", role: "subject", login: "bazarbaev_s", pass: "123456" },
+      { id: "t26", name: "Bazarbaev Sultanbek Baxtibay uli", class: "", role: "subject", login: "bazarbaev_s" },
 
-      { id: "t27", name: "Erjanov Jolmırza Abatbaevich", class: "", role: "subject", login: "erjanov", pass: "123456" },
+      { id: "t27", name: "Erjanov Jolmırza Abatbaevich", class: "", role: "subject", login: "erjanov" },
 
-      { id: "t28", name: "BUKENOVA ASEMAY MUSTAFAYEVNA", class: "", role: "subject", login: "bukenova", pass: "123456" },
+      { id: "t28", name: "BUKENOVA ASEMAY MUSTAFAYEVNA", class: "", role: "subject", login: "bukenova" },
 
-      { id: "t29", name: "YULDASHOVA IRODA JUMANIYAZ QIZI", class: "", role: "subject", login: "yuldashova_i", pass: "123456" },
+      { id: "t29", name: "YULDASHOVA IRODA JUMANIYAZ QIZI", class: "", role: "subject", login: "yuldashova_i" },
 
-      { id: "t30", name: "NIYAZOV TEMUR RUSTAMOVICH", class: "", role: "subject", login: "niyazov", pass: "123456" },
+      { id: "t30", name: "NIYAZOV TEMUR RUSTAMOVICH", class: "", role: "subject", login: "niyazov" },
 
-      { id: "t31", name: "KURBASHOV BAXTIYAR MUFTULLA ULI", class: "", role: "subject", login: "kurbashov", pass: "123456" },
+      { id: "t31", name: "KURBASHOV BAXTIYAR MUFTULLA ULI", class: "", role: "subject", login: "kurbashov" },
 
-      { id: "t32", name: "SHAMURATOVA BARNO BAXRAM QIZI", class: "", role: "subject", login: "shamuratova", pass: "123456" },
+      { id: "t32", name: "SHAMURATOVA BARNO BAXRAM QIZI", class: "", role: "subject", login: "shamuratova" },
 
-      { id: "t33", name: "JUMABAYEVA MAFTUNA IKRAM QIZI", class: "", role: "subject", login: "jumabayeva_m", pass: "123456" }
+      { id: "t33", name: "JUMABAYEVA MAFTUNA IKRAM QIZI", class: "", role: "subject", login: "jumabayeva_m" }
 
     ];
 
@@ -4885,10 +4905,19 @@
       alert("MUVAFFAQIYATLI!\n\nBarcha 1 oylik tahlillar, hisobotlar va davomat arxivi Excel hamda JSON formatda yuklab olindi.\n\nBaza to'liq tozalandi va barcha statistika 0 (yangi dastur) holatiga qaytarildi!");
     }
 
-    function verifyCreatorCode() {
+    async function verifyCreatorCode() {
       const input = document.getElementById('creatorCodeInput');
       const code = input ? input.value.trim() : '';
-      if (code === "01020304") {
+      if (!code) {
+        alert("Iltimos, maxfiy parolni kiriting!");
+        return;
+      }
+      if (typeof firebase === 'undefined' || !firebase.auth) {
+        alert("Firebase Auth yuklanmadi!");
+        return;
+      }
+      try {
+        await firebase.auth().signInWithEmailAndPassword('creator@timd.local', code);
         currentUser = {
           id: "creator",
           name: "PLATFORM CREATOR",
@@ -4899,15 +4928,15 @@
         localStorage.setItem('school_attendance_user', JSON.stringify(currentUser));
         closeCreatorModal();
         startCreatorIntroSwarm();
-      } else {
-        alert("Xato maxfiy kod!");
+      } catch (err) {
+        alert("Xato maxfiy kod yoki Firebase Auth da 'creator@timd.local' yaratilmagan!");
         if (input) input.value = '';
       }
     }
 
 
 
-        function handleLogin(e) {
+    async function handleLogin(e) {
       if (e) {
         try { e.preventDefault(); e.stopPropagation(); } catch (err) {}
       }
@@ -4927,51 +4956,51 @@
         return false;
       }
 
-      const teacherList = Object.values(cachedTeachers || {});
-      const found = teacherList.find(t => t.login === u && t.pass === p);
+      if (btn) {
+        btn.innerText = "Tekshirilmoqda...";
+        btn.disabled = true;
+      }
 
-      if (found) {
-        if (err) err.classList.add('hidden');
-        currentUser = found;
-        localStorage.setItem('school_attendance_user', JSON.stringify(currentUser));
-        showApp();
-      } else {
-        if (btn) {
-          btn.innerText = "Tekshirilmoqda...";
-          btn.disabled = true;
+      const authEmail = u.includes('@') ? u.toLowerCase() : `${u.toLowerCase()}@timd.local`;
+
+      try {
+        if (typeof firebase === 'undefined' || !firebase.auth) {
+          throw new Error("Firebase Auth mavjud emas");
         }
-        try {
-          db.ref('teachers').once('value', snap => {
-            if (btn) {
-              btn.innerText = "Kirish";
-              btn.disabled = false;
-            }
-            if (snap.exists()) {
-              cachedTeachers = snap.val();
-              localStorage.setItem('school_cached_teachers', JSON.stringify(cachedTeachers));
-              const freshFound = Object.values(cachedTeachers).find(t => t.login === u && t.pass === p);
-              if (freshFound) {
-                if (err) err.classList.add('hidden');
-                currentUser = freshFound;
-                localStorage.setItem('school_attendance_user', JSON.stringify(currentUser));
-                showApp();
-                return;
-              }
-            }
-            if (err) {
-              err.innerText = "Login yoki parol noto'g'ri!";
-              err.classList.remove('hidden');
-            }
-          });
-        } catch (ex) {
-          if (btn) {
-            btn.innerText = "Kirish";
-            btn.disabled = false;
-          }
+        await firebase.auth().signInWithEmailAndPassword(authEmail, p);
+
+        const snap = await db.ref('teachers').once('value');
+        if (snap && snap.exists()) {
+          cachedTeachers = snap.val();
+          localStorage.setItem('school_cached_teachers', JSON.stringify(cachedTeachers));
+        }
+
+        const teacherList = Object.values(cachedTeachers || {});
+        const found = teacherList.find(t =>
+          (t.login && t.login.toLowerCase() === u.toLowerCase()) ||
+          (t.email && t.email.toLowerCase() === authEmail)
+        );
+
+        if (found) {
+          if (err) err.classList.add('hidden');
+          currentUser = sanitizeUserForStorage(found);
+          localStorage.setItem('school_attendance_user', JSON.stringify(currentUser));
+          showApp();
+        } else {
           if (err) {
-            err.innerText = "Login yoki parol noto'g'ri!";
+            err.innerText = "Foydalanuvchi profili bazada topilmadi!";
             err.classList.remove('hidden');
           }
+        }
+      } catch (ex) {
+        if (err) {
+          err.innerText = "Login yoki parol noto'g'ri!";
+          err.classList.remove('hidden');
+        }
+      } finally {
+        if (btn) {
+          btn.innerText = "Kirish";
+          btn.disabled = false;
         }
       }
       return false;
@@ -4983,7 +5012,14 @@
       stopAllBackgroundPersistence();
       resetTeacherGeoState();
 
+      if (typeof firebase !== 'undefined' && firebase.auth) {
+        try { firebase.auth().signOut(); } catch (e) {}
+      }
+
       localStorage.removeItem('school_attendance_user');
+      localStorage.removeItem('school_cached_teachers');
+      localStorage.removeItem('school_cached_students');
+      localStorage.removeItem('school_cached_schedules');
 
       currentUser = null;
       document.body.classList.remove("creator-cyber-mode");
@@ -7199,7 +7235,14 @@
 
       const oldLogin = currentUser.login;
 
-      db.ref(`teachers/${currentUser.id}`).update({ login: newLogin, pass: newPass }, () => {
+      const authUser = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+      if (authUser && newPass && newPass.length >= 6) {
+        authUser.updatePassword(newPass).catch(err => {
+          console.warn("Firebase Auth parol yangilanishida xato:", err);
+        });
+      }
+
+      db.ref(`teachers/${currentUser.id}`).update({ login: newLogin }, () => {
 
         if (oldLogin && oldLogin !== newLogin && cachedSchedules[oldLogin]) {
 
@@ -7213,7 +7256,7 @@
 
         currentUser.login = newLogin;
 
-        currentUser.pass = newPass;
+        currentUser = sanitizeUserForStorage(currentUser);
 
         localStorage.setItem('school_attendance_user', JSON.stringify(currentUser));
 
