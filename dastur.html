@@ -67,8 +67,6 @@
 
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-
   
 
   <style>
@@ -891,11 +889,7 @@
 
           <div class="flex items-center gap-1.5 flex-shrink-0">
 
-                        <button onclick="broadcastWebAppUpdate()" id="adminForceUpdateBtn" title="Barcha foydalanuvchilarning PWA va veb ilovasini yangilash" class="hidden px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition active:scale-95">
-              <i class="fa-solid fa-arrows-rotate"></i>
-              <span class="hidden sm:inline">Webni yangilash</span>
-            </button>
-            <button onclick="confirmAndResetAllData()" id="creatorResetAllBtn" title="Barcha hisobotlarni arxivlab yuklab olish va bazani tozalash" class="hidden px-3 py-1.5 bg-rose-950/90 hover:bg-rose-900 text-rose-300 border border-rose-500/60 rounded-xl text-xs font-bold font-mono shadow-md flex items-center gap-1.5 transition active:scale-95">
+                        <button onclick="confirmAndResetAllData()" id="creatorResetAllBtn" title="Barcha hisobotlarni arxivlab yuklab olish va bazani tozalash" class="hidden px-3 py-1.5 bg-rose-950/90 hover:bg-rose-900 text-rose-300 border border-rose-500/60 rounded-xl text-xs font-bold font-mono shadow-md flex items-center gap-1.5 transition active:scale-95">
               <i class="fa-solid fa-cloud-arrow-down text-rose-400"></i>
               <span class="hidden sm:inline">Arxivlab Tozalash</span>
               <span class="sm:hidden">Tozalash</span>
@@ -2955,24 +2949,6 @@
       };
     }
 
-    function escapeHtml(value) {
-      if (value === null || value === undefined) return '';
-      return String(value)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function sanitizeUserForStorage(userObj) {
-      if (!userObj || typeof userObj !== 'object') return null;
-      const copy = Object.assign({}, userObj);
-      delete copy.pass;
-      delete copy.password;
-      return copy;
-    }
-
     let db;
     try {
       if (typeof firebase !== 'undefined' && firebase.initializeApp) {
@@ -2992,73 +2968,73 @@
 
     const INITIAL_TEACHERS = [
 
-      { id: "admin", name: "Bosh Administrator", class: "", role: "admin", login: "admin" },
+      { id: "admin", name: "Bosh Administrator", class: "", role: "admin", login: "admin", pass: "admin123" },
 
-      { id: "t1", name: "Djurımbaev Paraxat Alimbaevich", class: "", role: "subject", login: "djurimbaev" },
+      { id: "t1", name: "Djurımbaev Paraxat Alimbaevich", class: "", role: "subject", login: "djurimbaev", pass: "123456" },
 
-      { id: "t2", name: "Sabirova Gulistan Otarbaevna", class: "6-B", role: "class_leader", login: "sabirova" },
+      { id: "t2", name: "Sabirova Gulistan Otarbaevna", class: "6-B", role: "class_leader", login: "sabirova", pass: "123456" },
 
-      { id: "t3", name: "Bolegenova Nurjamal Iskenderovna", class: "", role: "subject", login: "bolegenova" },
+      { id: "t3", name: "Bolegenova Nurjamal Iskenderovna", class: "", role: "subject", login: "bolegenova", pass: "123456" },
 
-      { id: "t4", name: "Otemuratov Farxod Xojamuratovich", class: "9-A", role: "class_leader", login: "otemuratov" },
+      { id: "t4", name: "Otemuratov Farxod Xojamuratovich", class: "9-A", role: "class_leader", login: "otemuratov", pass: "123456" },
 
-      { id: "t5", name: "Atajanov Uluǵbek Maulenbergenovich", class: "9-V", role: "class_leader", login: "atajanov" },
+      { id: "t5", name: "Atajanov Uluǵbek Maulenbergenovich", class: "9-V", role: "class_leader", login: "atajanov", pass: "123456" },
 
-      { id: "t6", name: "Jienbaeva Qalbazar Aralbay qızı", class: "", role: "subject", login: "jienbaeva" },
+      { id: "t6", name: "Jienbaeva Qalbazar Aralbay qızı", class: "", role: "subject", login: "jienbaeva", pass: "123456" },
 
-      { id: "t7", name: "Allamova Moxira Batırbay qızı", class: "10-B", role: "class_leader", login: "allamova" },
+      { id: "t7", name: "Allamova Moxira Batırbay qızı", class: "10-B", role: "class_leader", login: "allamova", pass: "123456" },
 
-      { id: "t8", name: "Aymuratova Aypara Polat qızı", class: "7-A", role: "class_leader", login: "aymuratova" },
+      { id: "t8", name: "Aymuratova Aypara Polat qızı", class: "7-A", role: "class_leader", login: "aymuratova", pass: "123456" },
 
-      { id: "t9", name: "Turekeeva Zamira Aymuratovna", class: "10-A", role: "class_leader", login: "turekeeva" },
+      { id: "t9", name: "Turekeeva Zamira Aymuratovna", class: "10-A", role: "class_leader", login: "turekeeva", pass: "123456" },
 
-      { id: "t10", name: "Bazarbaeva Gulnaz Joldasbayevna", class: "", role: "subject", login: "bazarbaeva_g" },
+      { id: "t10", name: "Bazarbaeva Gulnaz Joldasbayevna", class: "", role: "subject", login: "bazarbaeva_g", pass: "123456" },
 
-      { id: "t11", name: "Sırımbetova Ulzira Jaksilik qızı", class: "5-A", role: "class_leader", login: "sirimbetova" },
+      { id: "t11", name: "Sırımbetova Ulzira Jaksilik qızı", class: "5-A", role: "class_leader", login: "sirimbetova", pass: "123456" },
 
-      { id: "t12", name: "Kamalova Elmira Yemjarovna", class: "", role: "subject", login: "kamalova" },
+      { id: "t12", name: "Kamalova Elmira Yemjarovna", class: "", role: "subject", login: "kamalova", pass: "123456" },
 
-      { id: "t13", name: "Gurbanova Ayperi Murat qızı", class: "", role: "subject", login: "gurbanova" },
+      { id: "t13", name: "Gurbanova Ayperi Murat qızı", class: "", role: "subject", login: "gurbanova", pass: "123456" },
 
-      { id: "t14", name: "Tatikov Allanur Xudayberdi ulı", class: "8-A", role: "class_leader", login: "tatikov" },
+      { id: "t14", name: "Tatikov Allanur Xudayberdi ulı", class: "8-A", role: "class_leader", login: "tatikov", pass: "123456" },
 
-      { id: "t15", name: "Bekimbetov Komiljon Yuldashbayevich", class: "", role: "subject", login: "bekimbetov" },
+      { id: "t15", name: "Bekimbetov Komiljon Yuldashbayevich", class: "", role: "subject", login: "bekimbetov", pass: "123456" },
 
-      { id: "t16", name: "Eshimbetova Dilbar Atamuratovna", class: "", role: "subject", login: "eshimbetova" },
+      { id: "t16", name: "Eshimbetova Dilbar Atamuratovna", class: "", role: "subject", login: "eshimbetova", pass: "123456" },
 
-      { id: "t17", name: "Tajimuratova Gulsara Torejanovna", class: "8-B", role: "class_leader", login: "tajimuratova" },
+      { id: "t17", name: "Tajimuratova Gulsara Torejanovna", class: "8-B", role: "class_leader", login: "tajimuratova", pass: "123456" },
 
-      { id: "t18", name: "Allambergenov Otkirbek Yegamberdi ulı", class: "", role: "subject", login: "allambergenov" },
+      { id: "t18", name: "Allambergenov Otkirbek Yegamberdi ulı", class: "", role: "subject", login: "allambergenov", pass: "123456" },
 
-      { id: "t19", name: "Adilov Murat Oralbay ulı", class: "6-A", role: "class_leader", login: "adilov" },
+      { id: "t19", name: "Adilov Murat Oralbay ulı", class: "6-A", role: "class_leader", login: "adilov", pass: "123456" },
 
-      { id: "t20", name: "Karimbayev Abdirasuli Axmetovich", class: "", role: "subject", login: "karimbayev" },
+      { id: "t20", name: "Karimbayev Abdirasuli Axmetovich", class: "", role: "subject", login: "karimbayev", pass: "123456" },
 
-      { id: "t21", name: "Ustinov Polat Baxramovich", class: "", role: "subject", login: "ustinov" },
+      { id: "t21", name: "Ustinov Polat Baxramovich", class: "", role: "subject", login: "ustinov", pass: "123456" },
 
-      { id: "t22", name: "Umarova Xamida Usmanovna", class: "", role: "subject", login: "umarova" },
+      { id: "t22", name: "Umarova Xamida Usmanovna", class: "", role: "subject", login: "umarova", pass: "123456" },
 
-      { id: "t23", name: "Tolıbayev Quwat Mırzabayevich", class: "9-B", role: "class_leader", login: "tolibayev" },
+      { id: "t23", name: "Tolıbayev Quwat Mırzabayevich", class: "9-B", role: "class_leader", login: "tolibayev", pass: "123456" },
 
-      { id: "t24", name: "Bazarbaeva Gumshagul Nazarbaevna", class: "5-B", role: "class_leader", login: "bazarbaeva_gu" },
+      { id: "t24", name: "Bazarbaeva Gumshagul Nazarbaevna", class: "5-B", role: "class_leader", login: "bazarbaeva_gu", pass: "123456" },
 
-      { id: "t25", name: "Kurbanazarov Mukhammeddin Kamalatdinovich", class: "", role: "subject", login: "kurbanazarov" },
+      { id: "t25", name: "Kurbanazarov Mukhammeddin Kamalatdinovich", class: "", role: "subject", login: "kurbanazarov", pass: "123456" },
 
-      { id: "t26", name: "Bazarbaev Sultanbek Baxtibay uli", class: "", role: "subject", login: "bazarbaev_s" },
+      { id: "t26", name: "Bazarbaev Sultanbek Baxtibay uli", class: "", role: "subject", login: "bazarbaev_s", pass: "123456" },
 
-      { id: "t27", name: "Erjanov Jolmırza Abatbaevich", class: "", role: "subject", login: "erjanov" },
+      { id: "t27", name: "Erjanov Jolmırza Abatbaevich", class: "", role: "subject", login: "erjanov", pass: "123456" },
 
-      { id: "t28", name: "BUKENOVA ASEMAY MUSTAFAYEVNA", class: "", role: "subject", login: "bukenova" },
+      { id: "t28", name: "BUKENOVA ASEMAY MUSTAFAYEVNA", class: "", role: "subject", login: "bukenova", pass: "123456" },
 
-      { id: "t29", name: "YULDASHOVA IRODA JUMANIYAZ QIZI", class: "", role: "subject", login: "yuldashova_i" },
+      { id: "t29", name: "YULDASHOVA IRODA JUMANIYAZ QIZI", class: "", role: "subject", login: "yuldashova_i", pass: "123456" },
 
-      { id: "t30", name: "NIYAZOV TEMUR RUSTAMOVICH", class: "", role: "subject", login: "niyazov" },
+      { id: "t30", name: "NIYAZOV TEMUR RUSTAMOVICH", class: "", role: "subject", login: "niyazov", pass: "123456" },
 
-      { id: "t31", name: "KURBASHOV BAXTIYAR MUFTULLA ULI", class: "", role: "subject", login: "kurbashov" },
+      { id: "t31", name: "KURBASHOV BAXTIYAR MUFTULLA ULI", class: "", role: "subject", login: "kurbashov", pass: "123456" },
 
-      { id: "t32", name: "SHAMURATOVA BARNO BAXRAM QIZI", class: "", role: "subject", login: "shamuratova" },
+      { id: "t32", name: "SHAMURATOVA BARNO BAXRAM QIZI", class: "", role: "subject", login: "shamuratova", pass: "123456" },
 
-      { id: "t33", name: "JUMABAYEVA MAFTUNA IKRAM QIZI", class: "", role: "subject", login: "jumabayeva_m" }
+      { id: "t33", name: "JUMABAYEVA MAFTUNA IKRAM QIZI", class: "", role: "subject", login: "jumabayeva_m", pass: "123456" }
 
     ];
 
@@ -3672,11 +3648,9 @@
 
 
     let currentUser = null;
-    const resetBtn = document.getElementById('creatorResetAllBtn');
-    const forceUpdateBtn = document.getElementById('adminForceUpdateBtn');
-    if (forceUpdateBtn) forceUpdateBtn.classList.add('hidden');
-    if (resetBtn) resetBtn.classList.add('hidden');
-    document.body.classList.remove("creator-cyber-mode");
+            const resetBtn = document.getElementById('creatorResetAllBtn');
+      if (resetBtn) resetBtn.classList.add('hidden');
+      document.body.classList.remove("creator-cyber-mode");
 
     let clickCount = 0;
 
@@ -4067,46 +4041,51 @@
 
 
 
-    let rtdbListenersAttached = false;
-    const rtdbListenerRefs = [];
+    window.addEventListener('DOMContentLoaded', () => {
 
-    function detachRealtimeDatabaseListeners() {
-      while (rtdbListenerRefs.length > 0) {
-        const refObj = rtdbListenerRefs.pop();
-        try { refObj.off(); } catch (e) {}
-      }
-      if (activeAttendanceRef) {
-        try { activeAttendanceRef.off(); } catch (e) {}
-        activeAttendanceRef = null;
-      }
-      rtdbListenersAttached = false;
-    }
+      const savedEyeDark = localStorage.getItem('school_eye_care_dark') === '1';
 
-    function attachRealtimeDatabaseListeners() {
-      if (rtdbListenersAttached) return;
-      rtdbListenersAttached = true;
+      applyEyeCareTheme(savedEyeDark);
 
-      const onErr = (path) => (err) => {
-        console.warn(`Firebase RTDB (${path}) o'qishda xato:`, err && err.message ? err.message : err);
-      };
+      detectDevicePublicIp();
 
-      const teachersRef = db.ref('teachers');
-      rtdbListenerRefs.push(teachersRef);
-      teachersRef.on('value', snap => {
+
+
+      const dp = document.getElementById('adminDatePicker');
+
+      if (dp) dp.value = currentDayStr;
+
+      updateDateDisplayLabel();
+
+      initDatabaseDefaults();
+
+
+
+      db.ref('teachers').on('value', snap => {
+
         if (snap.exists()) {
-          cachedTeachers = snap.val();
-          localStorage.setItem('school_cached_teachers', JSON.stringify(cachedTeachers));
-          if (currentUser && currentUser.id !== 'creator' && cachedTeachers[currentUser.id]) {
-            currentUser = sanitizeUserForStorage(cachedTeachers[currentUser.id]);
-            localStorage.setItem('school_attendance_user', JSON.stringify(currentUser));
-          }
-          scheduleActiveViewRender();
-        }
-      }, onErr('teachers'));
 
-      const studentsRef = db.ref('students');
-      rtdbListenerRefs.push(studentsRef);
-      studentsRef.on('value', snap => {
+          cachedTeachers = snap.val();
+
+          localStorage.setItem('school_cached_teachers', JSON.stringify(cachedTeachers));
+
+          if (currentUser && currentUser.id !== 'creator' && cachedTeachers[currentUser.id]) {
+
+            currentUser = cachedTeachers[currentUser.id];
+
+            localStorage.setItem('school_attendance_user', JSON.stringify(currentUser));
+
+          }
+
+          scheduleActiveViewRender();
+
+        }
+
+      });
+
+
+
+      db.ref('students').on('value', snap => {
         if (snap.exists()) {
           const val = snap.val() || {};
           // Ensure client-side merge safety for 11-B and Eshbayev
@@ -4128,189 +4107,129 @@
           localStorage.setItem('school_cached_students', JSON.stringify(cachedStudents));
           scheduleActiveViewRender();
         }
-      }, onErr('students'));
+      });
+
+
 
       subscribeToAttendanceDate(currentDayStr);
 
-      const schedulesRef = db.ref('schedules');
-      rtdbListenerRefs.push(schedulesRef);
-      schedulesRef.on('value', snap => {
+
+
+      db.ref('schedules').on('value', snap => {
+
         if (snap.exists()) {
+
           const val = snap.val();
+
           cachedSchedules = sanitizeScheduleTeacherMap(val.teacherMap || {});
+
           localStorage.setItem('school_cached_schedules', JSON.stringify(cachedSchedules));
+
           const statusEl = document.getElementById('scheduleStatusText');
+
           if (statusEl && val.fileName) {
+
             statusEl.innerText = `Yuklangan fayl: ${val.fileName} (Faqat o'qituvchilar jadvali)`;
+
           }
+
         } else {
+
           cachedSchedules = {};
+
           localStorage.removeItem('school_cached_schedules');
+
         }
+
         if (currentUser) {
+
           syncTeacherLessonAndClass(false);
-          scheduleActiveViewRender();
-        }
-      }, onErr('schedules'));
 
-      const bellTimesRef = db.ref('settings/bellTimes');
-      rtdbListenerRefs.push(bellTimesRef);
-      bellTimesRef.on('value', snap => {
+          scheduleActiveViewRender();
+
+        }
+
+      });
+
+
+
+      db.ref('settings/bellTimes').on('value', snap => {
+
         if (snap.exists()) {
+
           cachedBellTimes = snap.val();
+
           localStorage.setItem('school_cached_bells', JSON.stringify(cachedBellTimes));
-          scheduleActiveViewRender();
-        }
-      }, onErr('settings/bellTimes'));
 
-      const schoolLocRef = db.ref('settings/schoolLocation');
-      rtdbListenerRefs.push(schoolLocRef);
-      schoolLocRef.on('value', snap => {
+          scheduleActiveViewRender();
+
+        }
+
+      });
+
+
+
+      db.ref('settings/schoolLocation').on('value', snap => {
+
         if (snap.exists()) {
+
           cachedSchoolLocation = snap.val();
+
           localStorage.setItem('school_cached_location', JSON.stringify(cachedSchoolLocation));
+
         } else {
+
           cachedSchoolLocation = null;
+
           localStorage.removeItem('school_cached_location');
+
         }
+
         updateSchoolCoordsBadge();
+
         if (currentUser) {
+
           updateTeacherGeoWarningUI();
+
           scheduleActiveViewRender();
-        }
-      }, onErr('settings/schoolLocation'));
 
-      const devicesRef = db.ref('devices');
-      rtdbListenerRefs.push(devicesRef);
-      devicesRef.on('value', snap => {
+        }
+
+      });
+
+
+
+      db.ref('devices').on('value', snap => {
+
         cachedDevicesMap = snap.val() || {};
+
         if (currentActiveTabId === 'tabDevicesManage') scheduleActiveViewRender();
-      }, onErr('devices'));
 
-      const deviceLockRef = db.ref('settings/deviceLockEnabled');
-      rtdbListenerRefs.push(deviceLockRef);
-      deviceLockRef.on('value', snap => {
+      });
+
+
+
+      db.ref('settings/deviceLockEnabled').on('value', snap => {
+
         isSingleDeviceLockActive = Boolean(snap.val());
+
         updateDeviceLockUI();
-      }, onErr('settings/deviceLockEnabled'));
 
-      const appVersionRef = db.ref('settings/appVersion');
-      rtdbListenerRefs.push(appVersionRef);
-      appVersionRef.on('value', snap => {
-        if (!snap.exists()) return;
-        const val = snap.val();
-        const remoteVer = Number(val && val.version ? val.version : val) || 0;
-        if (!remoteVer) return;
-        const localVer = Number(localStorage.getItem('school_app_version') || 0);
-        if (localVer === 0) {
-          localStorage.setItem('school_app_version', String(remoteVer));
-          return;
-        }
-        if (remoteVer > localVer) {
-          performCacheBustAndReload(remoteVer);
-        }
-      }, onErr('settings/appVersion'));
-    }
+      });
 
-    let isAppUpdatingNow = false;
-    async function performCacheBustAndReload(remoteVer) {
-      if (isAppUpdatingNow) return;
-      isAppUpdatingNow = true;
-      try {
-        localStorage.setItem('school_app_version', String(remoteVer));
-        localStorage.removeItem('school_cached_teachers');
-        localStorage.removeItem('school_cached_students');
-        localStorage.removeItem('school_cached_schedules');
-        localStorage.removeItem('school_cached_bells');
-        localStorage.removeItem('school_cached_location');
-        if ('caches' in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k)));
-        }
-        if ('serviceWorker' in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map(r => r.update().catch(() => r.unregister())));
-        }
-      } catch (e) {
-        console.warn('Kesh tozalashda xato:', e);
-      }
-      const notice = document.createElement('div');
-      notice.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.92);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:24px;';
-      notice.innerHTML = '<div style="font-size:20px;font-weight:800;margin-bottom:8px;">Dastur yangilanmoqda...</div><div style="font-size:13px;color:#94a3b8;">Eng oxirgi versiya va ma\'lumotlar yuklanmoqda, iltimos kuting.</div>';
-      document.body.appendChild(notice);
-      setTimeout(() => {
-        const base = window.location.origin + window.location.pathname;
-        window.location.replace(base + '?v=' + remoteVer);
-      }, 600);
-    }
 
-    async function broadcastWebAppUpdate() {
-      if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'creator')) return;
-      if (!confirm("Barcha o'qituvchi va xodimlarning PWA / veb ilovasiga yangilash xabari yuborilsinmi?\n\nUlar ilovaga kirganda eski kesh tozalanib, eng oxirgi dastur, o'quvchilar va dars jadvali yuklanadi.")) return;
-      const newVer = Date.now();
-      localStorage.setItem('school_app_version', String(newVer));
-      try {
-        await db.ref('settings/appVersion').set({
-          version: newVer,
-          updatedBy: currentUser.login || 'admin',
-          updatedAt: new Date().toISOString()
-        });
-        alert("Muvaffaqiyatli! Barcha foydalanuvchilar uchun yangilash buyrug'i yuborildi.");
-      } catch (err) {
-        alert("Xatolik: " + (err && err.message ? err.message : err));
-      }
-    }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      const savedEyeDark = localStorage.getItem('school_eye_care_dark') === '1';
-      applyEyeCareTheme(savedEyeDark);
-      detectDevicePublicIp();
+      const savedUser = localStorage.getItem('school_attendance_user');
 
-      const dp = document.getElementById('adminDatePicker');
-      if (dp) dp.value = currentDayStr;
-      updateDateDisplayLabel();
+      if (savedUser) {
 
-      if (typeof firebase !== 'undefined' && firebase.auth) {
-        firebase.auth().onAuthStateChanged(user => {
-          if (user) {
-            initDatabaseDefaults();
-            attachRealtimeDatabaseListeners();
-            const savedUser = localStorage.getItem('school_attendance_user');
-            if (savedUser && !currentUser) {
-              try {
-                currentUser = JSON.parse(savedUser);
-                if (currentUser && currentUser.role === "creator") {
-                  document.body.classList.add("creator-cyber-mode");
-                }
-                showApp();
-              } catch (e) {
-                localStorage.removeItem('school_attendance_user');
-              }
-            }
-          } else {
-            detachRealtimeDatabaseListeners();
-            if (localStorage.getItem('school_attendance_user') || currentUser) {
-              currentUser = null;
-              localStorage.removeItem('school_attendance_user');
-              document.body.classList.remove("creator-cyber-mode");
-              const appEl = document.getElementById('appScreen');
-              const loginEl = document.getElementById('loginScreen');
-              if (appEl) appEl.classList.add('hidden');
-              if (loginEl) loginEl.classList.remove('hidden');
-            }
-          }
-        });
-      } else {
-        initDatabaseDefaults();
-        attachRealtimeDatabaseListeners();
-        const savedUser = localStorage.getItem('school_attendance_user');
-        if (savedUser) {
-          currentUser = JSON.parse(savedUser);
+        currentUser = JSON.parse(savedUser);
           if (currentUser && currentUser.role === "creator") {
             document.body.classList.add("creator-cyber-mode");
           }
-          showApp();
-        }
+
+        showApp();
+
       }
 
 
@@ -4360,17 +4279,25 @@
 
 
     function subscribeToAttendanceDate(dateStr) {
+
       if (activeAttendanceRef) activeAttendanceRef.off();
+
       currentDayStr = dateStr;
+
       updateDateDisplayLabel();
+
       activeAttendanceRef = db.ref(`attendance/${currentDayStr}`);
+
       activeAttendanceRef.on('value', snap => {
+
         cachedAttendance = snap.val() || {};
+
         cachedCheckInOut = cachedAttendance['_CHECKINOUT'] || {};
+
         scheduleActiveViewRender();
-      }, err => {
-        console.warn('Attendance listener xatosi:', err && err.message ? err.message : err);
+
       });
+
     }
 
 
@@ -4412,28 +4339,43 @@
 
 
     function initDatabaseDefaults() {
+
       db.ref('teachers').once('value', snap => {
+
         if (!snap.exists()) {
+
           const tMap = {};
+
           INITIAL_TEACHERS.forEach(t => tMap[t.id] = t);
-          db.ref('teachers').set(tMap).catch(e => console.warn('Teachers init xato:', e));
+
+          db.ref('teachers').set(tMap);
+
         }
-      }, err => {
-        console.warn('Teachers once xato:', err && err.message ? err.message : err);
+
       });
 
+
+
       db.ref('students').once('value', snap => {
+
         if (!snap.exists()) {
+
           const sMap = {};
+
           INITIAL_RAW_STUDENTS.forEach((st, idx) => {
+
             const sid = "s_" + (idx + 1);
+
             sMap[sid] = { id: sid, name: st.name, class: st.class };
+
           });
-          db.ref('students').set(sMap).catch(e => console.warn('Students init xato:', e));
+
+          db.ref('students').set(sMap);
+
         }
-      }, err => {
-        console.warn('Students once xato:', err && err.message ? err.message : err);
+
       });
+
     }
 
 
@@ -4943,45 +4885,10 @@
       alert("MUVAFFAQIYATLI!\n\nBarcha 1 oylik tahlillar, hisobotlar va davomat arxivi Excel hamda JSON formatda yuklab olindi.\n\nBaza to'liq tozalandi va barcha statistika 0 (yangi dastur) holatiga qaytarildi!");
     }
 
-    async function ensureFirebaseAuthUser(login, pass) {
-      if (!login || !pass || pass.length < 6) return { ok: false, reason: 'short_password' };
-      if (typeof firebase === 'undefined' || !firebase.initializeApp) return { ok: false, reason: 'no_firebase' };
-      const authEmail = login.includes('@') ? login.toLowerCase() : `${login.toLowerCase()}@timd.local`;
-      const appName = 'SecondaryAuthCreator_' + Date.now();
-      let secApp = null;
-      try {
-        secApp = firebase.initializeApp(firebaseConfig, appName);
-        await secApp.auth().createUserWithEmailAndPassword(authEmail, pass);
-        await secApp.auth().signOut();
-        return { ok: true, created: true };
-      } catch (err) {
-        if (err && err.code === 'auth/email-already-in-use') {
-          return { ok: true, created: false };
-        }
-        console.warn('SecondaryAuth createUser xato:', err);
-        return { ok: false, reason: err ? err.code : 'unknown' };
-      } finally {
-        if (secApp) {
-          try { await secApp.delete(); } catch (e) {}
-        }
-      }
-    }
-
-    async function verifyCreatorCode() {
+    function verifyCreatorCode() {
       const input = document.getElementById('creatorCodeInput');
       const code = input ? input.value.trim() : '';
-      if (!code) {
-        alert("Iltimos, maxfiy parolni kiriting!");
-        return;
-      }
-      if (typeof firebase === 'undefined' || !firebase.auth) {
-        alert("Firebase Auth yuklanmadi!");
-        return;
-      }
-      try {
-        await firebase.auth().signInWithEmailAndPassword('creator@timd.local', code);
-        initDatabaseDefaults();
-        attachRealtimeDatabaseListeners();
+      if (code === "01020304") {
         currentUser = {
           id: "creator",
           name: "PLATFORM CREATOR",
@@ -4992,15 +4899,15 @@
         localStorage.setItem('school_attendance_user', JSON.stringify(currentUser));
         closeCreatorModal();
         startCreatorIntroSwarm();
-      } catch (err) {
-        alert("Xato maxfiy kod yoki Firebase Auth da 'creator@timd.local' yaratilmagan!");
+      } else {
+        alert("Xato maxfiy kod!");
         if (input) input.value = '';
       }
     }
 
 
 
-    async function handleLogin(e) {
+        function handleLogin(e) {
       if (e) {
         try { e.preventDefault(); e.stopPropagation(); } catch (err) {}
       }
@@ -5020,79 +4927,51 @@
         return false;
       }
 
-      if (btn) {
-        btn.innerText = "Tekshirilmoqda...";
-        btn.disabled = true;
-      }
+      const teacherList = Object.values(cachedTeachers || {});
+      const found = teacherList.find(t => t.login === u && t.pass === p);
 
-      const authEmail = u.includes('@') ? u.toLowerCase() : `${u.toLowerCase()}@timd.local`;
-
-      try {
-        if (typeof firebase === 'undefined' || !firebase.auth) {
-          throw new Error("Firebase Auth mavjud emas");
+      if (found) {
+        if (err) err.classList.add('hidden');
+        currentUser = found;
+        localStorage.setItem('school_attendance_user', JSON.stringify(currentUser));
+        showApp();
+      } else {
+        if (btn) {
+          btn.innerText = "Tekshirilmoqda...";
+          btn.disabled = true;
         }
-        await firebase.auth().signInWithEmailAndPassword(authEmail, p);
-        localStorage.removeItem('school_cached_teachers');
-        localStorage.removeItem('school_cached_students');
-        localStorage.removeItem('school_cached_schedules');
-        initDatabaseDefaults();
-        attachRealtimeDatabaseListeners();
-
-        const [tSnap, sSnap, schSnap] = await Promise.all([
-          db.ref('teachers').once('value'),
-          db.ref('students').once('value').catch(() => null),
-          db.ref('schedules').once('value').catch(() => null)
-        ]);
-        if (tSnap && tSnap.exists()) {
-          cachedTeachers = tSnap.val();
-          localStorage.setItem('school_cached_teachers', JSON.stringify(cachedTeachers));
-        }
-        if (sSnap && sSnap.exists()) {
-          cachedStudents = sSnap.val() || {};
-          localStorage.setItem('school_cached_students', JSON.stringify(cachedStudents));
-        }
-        if (schSnap && schSnap.exists()) {
-          const schVal = schSnap.val();
-          cachedSchedules = sanitizeScheduleTeacherMap(schVal.teacherMap || {});
-          localStorage.setItem('school_cached_schedules', JSON.stringify(cachedSchedules));
-        }
-
-        const teacherList = Object.values(cachedTeachers || {});
-        const found = teacherList.find(t =>
-          (t.login && t.login.toLowerCase() === u.toLowerCase()) ||
-          (t.email && t.email.toLowerCase() === authEmail)
-        );
-
-        if (found) {
-          if (err) err.classList.add('hidden');
-          currentUser = sanitizeUserForStorage(found);
-          localStorage.setItem('school_attendance_user', JSON.stringify(currentUser));
-          showApp();
-        } else {
+        try {
+          db.ref('teachers').once('value', snap => {
+            if (btn) {
+              btn.innerText = "Kirish";
+              btn.disabled = false;
+            }
+            if (snap.exists()) {
+              cachedTeachers = snap.val();
+              localStorage.setItem('school_cached_teachers', JSON.stringify(cachedTeachers));
+              const freshFound = Object.values(cachedTeachers).find(t => t.login === u && t.pass === p);
+              if (freshFound) {
+                if (err) err.classList.add('hidden');
+                currentUser = freshFound;
+                localStorage.setItem('school_attendance_user', JSON.stringify(currentUser));
+                showApp();
+                return;
+              }
+            }
+            if (err) {
+              err.innerText = "Login yoki parol noto'g'ri!";
+              err.classList.remove('hidden');
+            }
+          });
+        } catch (ex) {
+          if (btn) {
+            btn.innerText = "Kirish";
+            btn.disabled = false;
+          }
           if (err) {
-            err.innerText = "Foydalanuvchi profili bazada topilmadi!";
+            err.innerText = "Login yoki parol noto'g'ri!";
             err.classList.remove('hidden');
           }
-        }
-      } catch (ex) {
-        console.warn("Login xatosi:", ex);
-        if (err) {
-          const code = ex && ex.code ? ex.code : '';
-          if (code === 'auth/network-request-failed') {
-            err.innerText = "Internet aloqasi yo'q yoki serverga ulanib bo'lmadi!";
-          } else if (code === 'auth/too-many-requests') {
-            err.innerText = "Juda ko'p urinish! Birozdan so'ng qayta urinib ko'ring.";
-          } else if (code === 'auth/user-not-found') {
-            err.innerText = "Bu foydalanuvchi Firebase Auth da ro'yxatdan o'tmagan!";
-          } else {
-            err.innerText = "Login yoki parol noto'g'ri!";
-          }
-          err.classList.remove('hidden');
-        }
-      } finally {
-        if (btn) {
-          btn.innerText = "Kirish";
-          btn.disabled = false;
         }
       }
       return false;
@@ -5103,16 +4982,8 @@
     function logout() {
       stopAllBackgroundPersistence();
       resetTeacherGeoState();
-      detachRealtimeDatabaseListeners();
-
-      if (typeof firebase !== 'undefined' && firebase.auth) {
-        try { firebase.auth().signOut(); } catch (e) {}
-      }
 
       localStorage.removeItem('school_attendance_user');
-      localStorage.removeItem('school_cached_teachers');
-      localStorage.removeItem('school_cached_students');
-      localStorage.removeItem('school_cached_schedules');
 
       currentUser = null;
       document.body.classList.remove("creator-cyber-mode");
@@ -5131,11 +5002,11 @@
 
       document.getElementById('appScreen').classList.remove('hidden');
 
-      attachRealtimeDatabaseListeners();
+
 
       if (currentUser.role !== 'admin' && currentUser.role !== 'creator') {
         todayDayStr = formatDateLocal(new Date());
-        if (!activeAttendanceRef || currentDayStr !== todayDayStr) subscribeToAttendanceDate(todayDayStr);
+        if (currentDayStr !== todayDayStr) subscribeToAttendanceDate(todayDayStr);
         detectDevicePublicIp(true);
         startSilentLocationTracking();
       }
@@ -5148,12 +5019,7 @@
 
 
 
-      const resetBtn = document.getElementById('creatorResetAllBtn');
-      const forceUpdateBtn = document.getElementById('adminForceUpdateBtn');
-      if (forceUpdateBtn) {
-        if (currentUser.role === 'admin' || currentUser.role === 'creator') forceUpdateBtn.classList.remove('hidden');
-        else forceUpdateBtn.classList.add('hidden');
-      }
+            const resetBtn = document.getElementById('creatorResetAllBtn');
       if (currentUser.role === 'creator') {
         if (resetBtn) resetBtn.classList.remove('hidden');
         document.body.classList.add("creator-cyber-mode");
@@ -7079,9 +6945,9 @@
 
             <td class="p-3 text-center">${checkTimesHtml}</td>
 
-            <td class="p-3 font-mono text-slate-700 font-bold">${escapeHtml(t.login || '')}</td>
+            <td class="p-3 font-mono text-slate-700 font-bold">${t.login}</td>
 
-            <td class="p-3 font-mono text-slate-600">${t.pass ? escapeHtml(t.pass) : '<span class="text-slate-400">••••••</span>'}</td>
+            <td class="p-3 font-mono text-slate-600">${t.pass}</td>
 
             <td class="p-3 text-right space-x-1">
 
@@ -7208,25 +7074,39 @@
 
 
       if (!name || !login || !pass) return alert("Barcha maydonlarni to'ldiring!");
-      if (pass.length < 6) return alert("Parol kamida 6 ta belgidan iborat bo'lishi kerak!");
+
+
 
       const duplicate = Object.values(cachedTeachers).find(t => t.login.toLowerCase() === login.toLowerCase() && t.id !== editingTeacherId);
 
       if (duplicate) return alert("Ushbu login boshqa xodimda band! Boshqa login kiriting.");
 
+
+
       const id = editingTeacherId || ((role === 'worker' ? "w_" : "t_") + Date.now());
+
       const oldLogin = (editingTeacherId && cachedTeachers[editingTeacherId]) ? cachedTeachers[editingTeacherId].login : null;
+
+
 
       const newTeacherObj = { id, name, role, class: cls, jobTitle, login, pass };
 
-      db.ref(`teachers/${id}`).set(newTeacherObj, async () => {
-        await ensureFirebaseAuthUser(login, pass);
+
+
+      db.ref(`teachers/${id}`).set(newTeacherObj, () => {
+
         if (oldLogin && oldLogin !== login && cachedSchedules[oldLogin]) {
+
           const movedSchedule = cachedSchedules[oldLogin];
+
           db.ref(`schedules/teacherMap/${login}`).set(movedSchedule);
+
           db.ref(`schedules/teacherMap/${oldLogin}`).remove();
+
         }
+
         closeTeacherFormModal();
+
       });
 
     }
@@ -7271,9 +7151,9 @@
 
       }
 
-      document.getElementById('profileLoginInput').value = fresh.login || '';
+      document.getElementById('profileLoginInput').value = fresh.login;
 
-      document.getElementById('profilePassInput').value = fresh.pass || '';
+      document.getElementById('profilePassInput').value = fresh.pass;
 
       document.getElementById('profileSaveMsg').classList.add('hidden');
 
@@ -7298,7 +7178,6 @@
 
 
       if (!newLogin || !newPass) return alert("Login va parol bo'sh bo'lishi mumkin emas!");
-      if (newPass.length < 6) return alert("Parol kamida 6 ta belgidan iborat bo'lishi kerak!");
 
 
 
@@ -7320,14 +7199,7 @@
 
       const oldLogin = currentUser.login;
 
-      const authUser = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
-      if (authUser && newPass && newPass.length >= 6) {
-        authUser.updatePassword(newPass).catch(err => {
-          console.warn("Firebase Auth parol yangilanishida xato:", err);
-        });
-      }
-
-      db.ref(`teachers/${currentUser.id}`).update({ login: newLogin }, () => {
+      db.ref(`teachers/${currentUser.id}`).update({ login: newLogin, pass: newPass }, () => {
 
         if (oldLogin && oldLogin !== newLogin && cachedSchedules[oldLogin]) {
 
@@ -7341,7 +7213,7 @@
 
         currentUser.login = newLogin;
 
-        currentUser = sanitizeUserForStorage(currentUser);
+        currentUser.pass = newPass;
 
         localStorage.setItem('school_attendance_user', JSON.stringify(currentUser));
 
