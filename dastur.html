@@ -3672,14 +3672,11 @@
 
 
     let currentUser = null;
-      const resetBtn = document.getElementById('creatorResetAllBtn');
-      const forceUpdateBtn = document.getElementById('adminForceUpdateBtn');
-      if (forceUpdateBtn) {
-        if (currentUser.role === 'admin' || currentUser.role === 'creator') forceUpdateBtn.classList.remove('hidden');
-        else forceUpdateBtn.classList.add('hidden');
-      }
-      if (resetBtn) resetBtn.classList.add('hidden');
-      document.body.classList.remove("creator-cyber-mode");
+    const resetBtn = document.getElementById('creatorResetAllBtn');
+    const forceUpdateBtn = document.getElementById('adminForceUpdateBtn');
+    if (forceUpdateBtn) forceUpdateBtn.classList.add('hidden');
+    if (resetBtn) resetBtn.classList.add('hidden');
+    document.body.classList.remove("creator-cyber-mode");
 
     let clickCount = 0;
 
