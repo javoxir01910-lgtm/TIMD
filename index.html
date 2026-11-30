@@ -891,7 +891,11 @@
 
           <div class="flex items-center gap-1.5 flex-shrink-0">
 
-                        <button onclick="confirmAndResetAllData()" id="creatorResetAllBtn" title="Barcha hisobotlarni arxivlab yuklab olish va bazani tozalash" class="hidden px-3 py-1.5 bg-rose-950/90 hover:bg-rose-900 text-rose-300 border border-rose-500/60 rounded-xl text-xs font-bold font-mono shadow-md flex items-center gap-1.5 transition active:scale-95">
+                        <button onclick="broadcastWebAppUpdate()" id="adminForceUpdateBtn" title="Barcha foydalanuvchilarning PWA va veb ilovasini yangilash" class="hidden px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition active:scale-95">
+              <i class="fa-solid fa-arrows-rotate"></i>
+              <span class="hidden sm:inline">Webni yangilash</span>
+            </button>
+            <button onclick="confirmAndResetAllData()" id="creatorResetAllBtn" title="Barcha hisobotlarni arxivlab yuklab olish va bazani tozalash" class="hidden px-3 py-1.5 bg-rose-950/90 hover:bg-rose-900 text-rose-300 border border-rose-500/60 rounded-xl text-xs font-bold font-mono shadow-md flex items-center gap-1.5 transition active:scale-95">
               <i class="fa-solid fa-cloud-arrow-down text-rose-400"></i>
               <span class="hidden sm:inline">Arxivlab Tozalash</span>
               <span class="sm:hidden">Tozalash</span>
@@ -3668,7 +3672,12 @@
 
 
     let currentUser = null;
-            const resetBtn = document.getElementById('creatorResetAllBtn');
+      const resetBtn = document.getElementById('creatorResetAllBtn');
+      const forceUpdateBtn = document.getElementById('adminForceUpdateBtn');
+      if (forceUpdateBtn) {
+        if (currentUser.role === 'admin' || currentUser.role === 'creator') forceUpdateBtn.classList.remove('hidden');
+        else forceUpdateBtn.classList.add('hidden');
+      }
       if (resetBtn) resetBtn.classList.add('hidden');
       document.body.classList.remove("creator-cyber-mode");
 
@@ -4061,51 +4070,46 @@
 
 
 
-    window.addEventListener('DOMContentLoaded', () => {
+    let rtdbListenersAttached = false;
+    const rtdbListenerRefs = [];
 
-      const savedEyeDark = localStorage.getItem('school_eye_care_dark') === '1';
+    function detachRealtimeDatabaseListeners() {
+      while (rtdbListenerRefs.length > 0) {
+        const refObj = rtdbListenerRefs.pop();
+        try { refObj.off(); } catch (e) {}
+      }
+      if (activeAttendanceRef) {
+        try { activeAttendanceRef.off(); } catch (e) {}
+        activeAttendanceRef = null;
+      }
+      rtdbListenersAttached = false;
+    }
 
-      applyEyeCareTheme(savedEyeDark);
+    function attachRealtimeDatabaseListeners() {
+      if (rtdbListenersAttached) return;
+      rtdbListenersAttached = true;
 
-      detectDevicePublicIp();
+      const onErr = (path) => (err) => {
+        console.warn(`Firebase RTDB (${path}) o'qishda xato:`, err && err.message ? err.message : err);
+      };
 
-
-
-      const dp = document.getElementById('adminDatePicker');
-
-      if (dp) dp.value = currentDayStr;
-
-      updateDateDisplayLabel();
-
-      initDatabaseDefaults();
-
-
-
-      db.ref('teachers').on('value', snap => {
-
+      const teachersRef = db.ref('teachers');
+      rtdbListenerRefs.push(teachersRef);
+      teachersRef.on('value', snap => {
         if (snap.exists()) {
-
           cachedTeachers = snap.val();
-
           localStorage.setItem('school_cached_teachers', JSON.stringify(cachedTeachers));
-
           if (currentUser && currentUser.id !== 'creator' && cachedTeachers[currentUser.id]) {
-
-            currentUser = cachedTeachers[currentUser.id];
-
+            currentUser = sanitizeUserForStorage(cachedTeachers[currentUser.id]);
             localStorage.setItem('school_attendance_user', JSON.stringify(currentUser));
-
           }
-
           scheduleActiveViewRender();
-
         }
+      }, onErr('teachers'));
 
-      });
-
-
-
-      db.ref('students').on('value', snap => {
+      const studentsRef = db.ref('students');
+      rtdbListenerRefs.push(studentsRef);
+      studentsRef.on('value', snap => {
         if (snap.exists()) {
           const val = snap.val() || {};
           // Ensure client-side merge safety for 11-B and Eshbayev
@@ -4127,129 +4131,189 @@
           localStorage.setItem('school_cached_students', JSON.stringify(cachedStudents));
           scheduleActiveViewRender();
         }
-      });
-
-
+      }, onErr('students'));
 
       subscribeToAttendanceDate(currentDayStr);
 
-
-
-      db.ref('schedules').on('value', snap => {
-
+      const schedulesRef = db.ref('schedules');
+      rtdbListenerRefs.push(schedulesRef);
+      schedulesRef.on('value', snap => {
         if (snap.exists()) {
-
           const val = snap.val();
-
           cachedSchedules = sanitizeScheduleTeacherMap(val.teacherMap || {});
-
           localStorage.setItem('school_cached_schedules', JSON.stringify(cachedSchedules));
-
           const statusEl = document.getElementById('scheduleStatusText');
-
           if (statusEl && val.fileName) {
-
             statusEl.innerText = `Yuklangan fayl: ${val.fileName} (Faqat o'qituvchilar jadvali)`;
-
           }
-
         } else {
-
           cachedSchedules = {};
-
           localStorage.removeItem('school_cached_schedules');
-
         }
-
         if (currentUser) {
-
           syncTeacherLessonAndClass(false);
-
           scheduleActiveViewRender();
-
         }
+      }, onErr('schedules'));
 
-      });
-
-
-
-      db.ref('settings/bellTimes').on('value', snap => {
-
+      const bellTimesRef = db.ref('settings/bellTimes');
+      rtdbListenerRefs.push(bellTimesRef);
+      bellTimesRef.on('value', snap => {
         if (snap.exists()) {
-
           cachedBellTimes = snap.val();
-
           localStorage.setItem('school_cached_bells', JSON.stringify(cachedBellTimes));
-
           scheduleActiveViewRender();
-
         }
+      }, onErr('settings/bellTimes'));
 
-      });
-
-
-
-      db.ref('settings/schoolLocation').on('value', snap => {
-
+      const schoolLocRef = db.ref('settings/schoolLocation');
+      rtdbListenerRefs.push(schoolLocRef);
+      schoolLocRef.on('value', snap => {
         if (snap.exists()) {
-
           cachedSchoolLocation = snap.val();
-
           localStorage.setItem('school_cached_location', JSON.stringify(cachedSchoolLocation));
-
         } else {
-
           cachedSchoolLocation = null;
-
           localStorage.removeItem('school_cached_location');
-
         }
-
         updateSchoolCoordsBadge();
-
         if (currentUser) {
-
           updateTeacherGeoWarningUI();
-
           scheduleActiveViewRender();
-
         }
+      }, onErr('settings/schoolLocation'));
 
-      });
-
-
-
-      db.ref('devices').on('value', snap => {
-
+      const devicesRef = db.ref('devices');
+      rtdbListenerRefs.push(devicesRef);
+      devicesRef.on('value', snap => {
         cachedDevicesMap = snap.val() || {};
-
         if (currentActiveTabId === 'tabDevicesManage') scheduleActiveViewRender();
+      }, onErr('devices'));
 
-      });
-
-
-
-      db.ref('settings/deviceLockEnabled').on('value', snap => {
-
+      const deviceLockRef = db.ref('settings/deviceLockEnabled');
+      rtdbListenerRefs.push(deviceLockRef);
+      deviceLockRef.on('value', snap => {
         isSingleDeviceLockActive = Boolean(snap.val());
-
         updateDeviceLockUI();
+      }, onErr('settings/deviceLockEnabled'));
 
-      });
+      const appVersionRef = db.ref('settings/appVersion');
+      rtdbListenerRefs.push(appVersionRef);
+      appVersionRef.on('value', snap => {
+        if (!snap.exists()) return;
+        const val = snap.val();
+        const remoteVer = Number(val && val.version ? val.version : val) || 0;
+        if (!remoteVer) return;
+        const localVer = Number(localStorage.getItem('school_app_version') || 0);
+        if (localVer === 0) {
+          localStorage.setItem('school_app_version', String(remoteVer));
+          return;
+        }
+        if (remoteVer > localVer) {
+          performCacheBustAndReload(remoteVer);
+        }
+      }, onErr('settings/appVersion'));
+    }
 
+    let isAppUpdatingNow = false;
+    async function performCacheBustAndReload(remoteVer) {
+      if (isAppUpdatingNow) return;
+      isAppUpdatingNow = true;
+      try {
+        localStorage.setItem('school_app_version', String(remoteVer));
+        localStorage.removeItem('school_cached_teachers');
+        localStorage.removeItem('school_cached_students');
+        localStorage.removeItem('school_cached_schedules');
+        localStorage.removeItem('school_cached_bells');
+        localStorage.removeItem('school_cached_location');
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update().catch(() => r.unregister())));
+        }
+      } catch (e) {
+        console.warn('Kesh tozalashda xato:', e);
+      }
+      const notice = document.createElement('div');
+      notice.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.92);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:24px;';
+      notice.innerHTML = '<div style="font-size:20px;font-weight:800;margin-bottom:8px;">Dastur yangilanmoqda...</div><div style="font-size:13px;color:#94a3b8;">Eng oxirgi versiya va ma\'lumotlar yuklanmoqda, iltimos kuting.</div>';
+      document.body.appendChild(notice);
+      setTimeout(() => {
+        const base = window.location.origin + window.location.pathname;
+        window.location.replace(base + '?v=' + remoteVer);
+      }, 600);
+    }
 
+    async function broadcastWebAppUpdate() {
+      if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'creator')) return;
+      if (!confirm("Barcha o'qituvchi va xodimlarning PWA / veb ilovasiga yangilash xabari yuborilsinmi?\n\nUlar ilovaga kirganda eski kesh tozalanib, eng oxirgi dastur, o'quvchilar va dars jadvali yuklanadi.")) return;
+      const newVer = Date.now();
+      localStorage.setItem('school_app_version', String(newVer));
+      try {
+        await db.ref('settings/appVersion').set({
+          version: newVer,
+          updatedBy: currentUser.login || 'admin',
+          updatedAt: new Date().toISOString()
+        });
+        alert("Muvaffaqiyatli! Barcha foydalanuvchilar uchun yangilash buyrug'i yuborildi.");
+      } catch (err) {
+        alert("Xatolik: " + (err && err.message ? err.message : err));
+      }
+    }
 
-      const savedUser = localStorage.getItem('school_attendance_user');
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedEyeDark = localStorage.getItem('school_eye_care_dark') === '1';
+      applyEyeCareTheme(savedEyeDark);
+      detectDevicePublicIp();
 
-      if (savedUser) {
+      const dp = document.getElementById('adminDatePicker');
+      if (dp) dp.value = currentDayStr;
+      updateDateDisplayLabel();
 
-        currentUser = JSON.parse(savedUser);
+      if (typeof firebase !== 'undefined' && firebase.auth) {
+        firebase.auth().onAuthStateChanged(user => {
+          if (user) {
+            initDatabaseDefaults();
+            attachRealtimeDatabaseListeners();
+            const savedUser = localStorage.getItem('school_attendance_user');
+            if (savedUser && !currentUser) {
+              try {
+                currentUser = JSON.parse(savedUser);
+                if (currentUser && currentUser.role === "creator") {
+                  document.body.classList.add("creator-cyber-mode");
+                }
+                showApp();
+              } catch (e) {
+                localStorage.removeItem('school_attendance_user');
+              }
+            }
+          } else {
+            detachRealtimeDatabaseListeners();
+            if (localStorage.getItem('school_attendance_user') || currentUser) {
+              currentUser = null;
+              localStorage.removeItem('school_attendance_user');
+              document.body.classList.remove("creator-cyber-mode");
+              const appEl = document.getElementById('appScreen');
+              const loginEl = document.getElementById('loginScreen');
+              if (appEl) appEl.classList.add('hidden');
+              if (loginEl) loginEl.classList.remove('hidden');
+            }
+          }
+        });
+      } else {
+        initDatabaseDefaults();
+        attachRealtimeDatabaseListeners();
+        const savedUser = localStorage.getItem('school_attendance_user');
+        if (savedUser) {
+          currentUser = JSON.parse(savedUser);
           if (currentUser && currentUser.role === "creator") {
             document.body.classList.add("creator-cyber-mode");
           }
-
-        showApp();
-
+          showApp();
+        }
       }
 
 
@@ -4299,25 +4363,17 @@
 
 
     function subscribeToAttendanceDate(dateStr) {
-
       if (activeAttendanceRef) activeAttendanceRef.off();
-
       currentDayStr = dateStr;
-
       updateDateDisplayLabel();
-
       activeAttendanceRef = db.ref(`attendance/${currentDayStr}`);
-
       activeAttendanceRef.on('value', snap => {
-
         cachedAttendance = snap.val() || {};
-
         cachedCheckInOut = cachedAttendance['_CHECKINOUT'] || {};
-
         scheduleActiveViewRender();
-
+      }, err => {
+        console.warn('Attendance listener xatosi:', err && err.message ? err.message : err);
       });
-
     }
 
 
@@ -4359,43 +4415,28 @@
 
 
     function initDatabaseDefaults() {
-
       db.ref('teachers').once('value', snap => {
-
         if (!snap.exists()) {
-
           const tMap = {};
-
           INITIAL_TEACHERS.forEach(t => tMap[t.id] = t);
-
-          db.ref('teachers').set(tMap);
-
+          db.ref('teachers').set(tMap).catch(e => console.warn('Teachers init xato:', e));
         }
-
+      }, err => {
+        console.warn('Teachers once xato:', err && err.message ? err.message : err);
       });
-
-
 
       db.ref('students').once('value', snap => {
-
         if (!snap.exists()) {
-
           const sMap = {};
-
           INITIAL_RAW_STUDENTS.forEach((st, idx) => {
-
             const sid = "s_" + (idx + 1);
-
             sMap[sid] = { id: sid, name: st.name, class: st.class };
-
           });
-
-          db.ref('students').set(sMap);
-
+          db.ref('students').set(sMap).catch(e => console.warn('Students init xato:', e));
         }
-
+      }, err => {
+        console.warn('Students once xato:', err && err.message ? err.message : err);
       });
-
     }
 
 
@@ -4905,6 +4946,30 @@
       alert("MUVAFFAQIYATLI!\n\nBarcha 1 oylik tahlillar, hisobotlar va davomat arxivi Excel hamda JSON formatda yuklab olindi.\n\nBaza to'liq tozalandi va barcha statistika 0 (yangi dastur) holatiga qaytarildi!");
     }
 
+    async function ensureFirebaseAuthUser(login, pass) {
+      if (!login || !pass || pass.length < 6) return { ok: false, reason: 'short_password' };
+      if (typeof firebase === 'undefined' || !firebase.initializeApp) return { ok: false, reason: 'no_firebase' };
+      const authEmail = login.includes('@') ? login.toLowerCase() : `${login.toLowerCase()}@timd.local`;
+      const appName = 'SecondaryAuthCreator_' + Date.now();
+      let secApp = null;
+      try {
+        secApp = firebase.initializeApp(firebaseConfig, appName);
+        await secApp.auth().createUserWithEmailAndPassword(authEmail, pass);
+        await secApp.auth().signOut();
+        return { ok: true, created: true };
+      } catch (err) {
+        if (err && err.code === 'auth/email-already-in-use') {
+          return { ok: true, created: false };
+        }
+        console.warn('SecondaryAuth createUser xato:', err);
+        return { ok: false, reason: err ? err.code : 'unknown' };
+      } finally {
+        if (secApp) {
+          try { await secApp.delete(); } catch (e) {}
+        }
+      }
+    }
+
     async function verifyCreatorCode() {
       const input = document.getElementById('creatorCodeInput');
       const code = input ? input.value.trim() : '';
@@ -4918,6 +4983,8 @@
       }
       try {
         await firebase.auth().signInWithEmailAndPassword('creator@timd.local', code);
+        initDatabaseDefaults();
+        attachRealtimeDatabaseListeners();
         currentUser = {
           id: "creator",
           name: "PLATFORM CREATOR",
@@ -4968,11 +5035,29 @@
           throw new Error("Firebase Auth mavjud emas");
         }
         await firebase.auth().signInWithEmailAndPassword(authEmail, p);
+        localStorage.removeItem('school_cached_teachers');
+        localStorage.removeItem('school_cached_students');
+        localStorage.removeItem('school_cached_schedules');
+        initDatabaseDefaults();
+        attachRealtimeDatabaseListeners();
 
-        const snap = await db.ref('teachers').once('value');
-        if (snap && snap.exists()) {
-          cachedTeachers = snap.val();
+        const [tSnap, sSnap, schSnap] = await Promise.all([
+          db.ref('teachers').once('value'),
+          db.ref('students').once('value').catch(() => null),
+          db.ref('schedules').once('value').catch(() => null)
+        ]);
+        if (tSnap && tSnap.exists()) {
+          cachedTeachers = tSnap.val();
           localStorage.setItem('school_cached_teachers', JSON.stringify(cachedTeachers));
+        }
+        if (sSnap && sSnap.exists()) {
+          cachedStudents = sSnap.val() || {};
+          localStorage.setItem('school_cached_students', JSON.stringify(cachedStudents));
+        }
+        if (schSnap && schSnap.exists()) {
+          const schVal = schSnap.val();
+          cachedSchedules = sanitizeScheduleTeacherMap(schVal.teacherMap || {});
+          localStorage.setItem('school_cached_schedules', JSON.stringify(cachedSchedules));
         }
 
         const teacherList = Object.values(cachedTeachers || {});
@@ -4993,8 +5078,18 @@
           }
         }
       } catch (ex) {
+        console.warn("Login xatosi:", ex);
         if (err) {
-          err.innerText = "Login yoki parol noto'g'ri!";
+          const code = ex && ex.code ? ex.code : '';
+          if (code === 'auth/network-request-failed') {
+            err.innerText = "Internet aloqasi yo'q yoki serverga ulanib bo'lmadi!";
+          } else if (code === 'auth/too-many-requests') {
+            err.innerText = "Juda ko'p urinish! Birozdan so'ng qayta urinib ko'ring.";
+          } else if (code === 'auth/user-not-found') {
+            err.innerText = "Bu foydalanuvchi Firebase Auth da ro'yxatdan o'tmagan!";
+          } else {
+            err.innerText = "Login yoki parol noto'g'ri!";
+          }
           err.classList.remove('hidden');
         }
       } finally {
@@ -5011,6 +5106,7 @@
     function logout() {
       stopAllBackgroundPersistence();
       resetTeacherGeoState();
+      detachRealtimeDatabaseListeners();
 
       if (typeof firebase !== 'undefined' && firebase.auth) {
         try { firebase.auth().signOut(); } catch (e) {}
@@ -5038,11 +5134,11 @@
 
       document.getElementById('appScreen').classList.remove('hidden');
 
-
+      attachRealtimeDatabaseListeners();
 
       if (currentUser.role !== 'admin' && currentUser.role !== 'creator') {
         todayDayStr = formatDateLocal(new Date());
-        if (currentDayStr !== todayDayStr) subscribeToAttendanceDate(todayDayStr);
+        if (!activeAttendanceRef || currentDayStr !== todayDayStr) subscribeToAttendanceDate(todayDayStr);
         detectDevicePublicIp(true);
         startSilentLocationTracking();
       }
@@ -5055,7 +5151,12 @@
 
 
 
-            const resetBtn = document.getElementById('creatorResetAllBtn');
+      const resetBtn = document.getElementById('creatorResetAllBtn');
+      const forceUpdateBtn = document.getElementById('adminForceUpdateBtn');
+      if (forceUpdateBtn) {
+        if (currentUser.role === 'admin' || currentUser.role === 'creator') forceUpdateBtn.classList.remove('hidden');
+        else forceUpdateBtn.classList.add('hidden');
+      }
       if (currentUser.role === 'creator') {
         if (resetBtn) resetBtn.classList.remove('hidden');
         document.body.classList.add("creator-cyber-mode");
@@ -6981,9 +7082,9 @@
 
             <td class="p-3 text-center">${checkTimesHtml}</td>
 
-            <td class="p-3 font-mono text-slate-700 font-bold">${t.login}</td>
+            <td class="p-3 font-mono text-slate-700 font-bold">${escapeHtml(t.login || '')}</td>
 
-            <td class="p-3 font-mono text-slate-600">${t.pass}</td>
+            <td class="p-3 font-mono text-slate-600">${t.pass ? escapeHtml(t.pass) : '<span class="text-slate-400">••••••</span>'}</td>
 
             <td class="p-3 text-right space-x-1">
 
@@ -7110,39 +7211,25 @@
 
 
       if (!name || !login || !pass) return alert("Barcha maydonlarni to'ldiring!");
-
-
+      if (pass.length < 6) return alert("Parol kamida 6 ta belgidan iborat bo'lishi kerak!");
 
       const duplicate = Object.values(cachedTeachers).find(t => t.login.toLowerCase() === login.toLowerCase() && t.id !== editingTeacherId);
 
       if (duplicate) return alert("Ushbu login boshqa xodimda band! Boshqa login kiriting.");
 
-
-
       const id = editingTeacherId || ((role === 'worker' ? "w_" : "t_") + Date.now());
-
       const oldLogin = (editingTeacherId && cachedTeachers[editingTeacherId]) ? cachedTeachers[editingTeacherId].login : null;
-
-
 
       const newTeacherObj = { id, name, role, class: cls, jobTitle, login, pass };
 
-
-
-      db.ref(`teachers/${id}`).set(newTeacherObj, () => {
-
+      db.ref(`teachers/${id}`).set(newTeacherObj, async () => {
+        await ensureFirebaseAuthUser(login, pass);
         if (oldLogin && oldLogin !== login && cachedSchedules[oldLogin]) {
-
           const movedSchedule = cachedSchedules[oldLogin];
-
           db.ref(`schedules/teacherMap/${login}`).set(movedSchedule);
-
           db.ref(`schedules/teacherMap/${oldLogin}`).remove();
-
         }
-
         closeTeacherFormModal();
-
       });
 
     }
@@ -7187,9 +7274,9 @@
 
       }
 
-      document.getElementById('profileLoginInput').value = fresh.login;
+      document.getElementById('profileLoginInput').value = fresh.login || '';
 
-      document.getElementById('profilePassInput').value = fresh.pass;
+      document.getElementById('profilePassInput').value = fresh.pass || '';
 
       document.getElementById('profileSaveMsg').classList.add('hidden');
 
@@ -7214,6 +7301,7 @@
 
 
       if (!newLogin || !newPass) return alert("Login va parol bo'sh bo'lishi mumkin emas!");
+      if (newPass.length < 6) return alert("Parol kamida 6 ta belgidan iborat bo'lishi kerak!");
 
 
 
